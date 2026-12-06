@@ -73,7 +73,7 @@ def compute_custom_alpha(raw_close, tradable_mask, df_market_history=None):
 
 ## Paper trading
 
-`services/daily_paper_trader.py` runs a forward test with 100M VND of starting capital. Each run does the following:
+`services/daily_paper_trader.py` runs a forward test with a CLI default `--capital` of 100M VND, while `engine/vn_simulator.py` and the recommended live forward-test configuration use **1B VND** (`--capital 1000000000`) to match the backtest scale and minimize 100-share round-lot rounding distortion. Each run does the following:
 
 1. Updates market data.
 2. Fills the previous session's orders at the open, subject to HOSE ticks and price limits.
@@ -84,10 +84,11 @@ def compute_custom_alpha(raw_close, tradable_mask, df_market_history=None):
 Runs are idempotent per date, so running twice on the same day does nothing.
 
 ```bash
-python services/daily_paper_trader.py                    # default run, after the close
-python services/daily_paper_trader.py --mode pre-open    # show staged orders only
-python services/daily_paper_trader.py --test-replay 10   # replay last 10 sessions on separate files
-python services/dashboard.py --serve                     # HTML dashboard on port 8050
+python services/daily_paper_trader.py --capital 1000000000  # 1B VND (matches backtest default)
+python services/daily_paper_trader.py                       # uses 100M VND CLI default
+python services/daily_paper_trader.py --mode pre-open       # show staged orders only
+python services/daily_paper_trader.py --test-replay 10      # replay last 10 sessions on separate files
+python services/dashboard.py --serve                        # HTML dashboard on port 8050
 ```
 
 State and output files are written to `data/`:
